@@ -12,6 +12,7 @@ The tape model and control-state behavior are documented in [docs/state-machine.
 
 ## Run
 
+* `build/unary` launches the interactive PPIT-friendly menu. It supports arithmetic demonstrations, tape-model explanation, correctness checks, and controlled benchmarks.
 * `build/unary test` checks boundary operands and 1,000 seeded random jobs against arithmetic expectations, then compares serial with 1, 2, 4, and 8 threads under static and dynamic scheduling.
 * `build/unary show mul 3 4` prints the final tape, answer, and transition count for a small job.
 * `build/unary bench 10000 30 10 12345 > raw.csv` performs a warm-up and ten measured repetitions per configuration. Increase job count to 50,000, 100,000, and 250,000 after calibrating memory and run time on the target computer.

@@ -189,11 +189,96 @@ void check_invalid_inputs() {
         if (!rejected) throw std::runtime_error("invalid input was accepted");
     }
 }
+int prompt_int(const std::string& prompt, int minimum, int maximum) {
+    while (true) {
+        std::cout << prompt;
+        std::string line;
+        if (!std::getline(std::cin, line)) throw std::runtime_error("input ended before the menu was complete");
+        try {
+            std::size_t used = 0;
+            int value = std::stoi(line, &used);
+            if (used != line.size()) throw std::invalid_argument("extra characters");
+            if (value < minimum || value > maximum)
+                throw std::invalid_argument("value outside allowed range");
+            return value;
+        } catch (const std::exception&) {
+            std::cout << "Invalid input. Enter a whole number from " << minimum << " to " << maximum << ".\n";
+        }
+    }
+}
+Op prompt_operation() {
+    std::cout << "\nOperations:\n"
+              << "  1. Addition\n  2. Truncated subtraction\n  3. Multiplication\n"
+              << "  4. Division\n  5. Modulo\n";
+    const int choice = prompt_int("Choose an operation: ", 1, 5);
+    return static_cast<Op>(choice - 1);
+}
+void run_benchmark(std::size_t job_count, int max_operand, int repeats, unsigned seed) {
+    auto jobs = generate(job_count, max_operand, seed);
+    std::vector<Result> out(jobs.size());
+    std::cout << "jobs,max_operand,seed,mode,schedule,threads,repeat,seconds,steps\n";
+    for (int threads : {0, 1, 2, 4, 8}) for (int sched = 0; sched < (threads ? 2 : 1); ++sched) {
+        execute(jobs, out, threads, sched); check(jobs, out);
+        for (int rep = 0; rep < repeats; ++rep) {
+            double start = omp_get_wtime(); execute(jobs, out, threads, sched);
+            double seconds = omp_get_wtime() - start;
+            check(jobs, out);
+            std::uint64_t steps = 0; for (const auto& r : out) steps += r.steps;
+            std::cout << jobs.size() << ',' << max_operand << ',' << seed << ','
+                      << (threads ? "openmp" : "serial") << ',' << (sched ? "dynamic" : "static") << ','
+                      << threads << ',' << rep << ',' << std::setprecision(9) << seconds << ',' << steps << '\n';
+        }
+    }
+}
+void run_menu() {
+    std::cout << "\n=== Unary Arithmetic State Machine ===\n"
+              << "This educational application simulates arithmetic using an explicit unary tape.\n";
+    while (true) {
+        std::cout << "\nMain menu:\n"
+                  << "  1. Run an arithmetic operation\n"
+                  << "  2. View the tape model\n"
+                  << "  3. Run correctness tests\n"
+                  << "  4. Run a benchmark\n"
+                  << "  5. Exit\n";
+        const int choice = prompt_int("Choose an option: ", 1, 5);
+        if (choice == 5) { std::cout << "Goodbye.\n"; return; }
+        if (choice == 1) {
+            const Op op = prompt_operation();
+            const int a = prompt_int("Enter operand A (0-1000): ", 0, 1000);
+            const int b_minimum = (op == Op::Div || op == Op::Mod) ? 1 : 0;
+            const int b = prompt_int("Enter operand B: ", b_minimum, 1000);
+            std::string tape;
+            const Result result = run({op, a, b}, &tape);
+            std::cout << "Result: " << result.value << "\nTransitions: " << result.steps
+                      << "\nFinal tape: " << tape << "\n";
+        } else if (choice == 2) {
+            std::cout << "Tape format: A#B|output\n"
+                      << "1 = unconsumed value, x = consumed A, y = temporary B mark,\n"
+                      << "t = trial division mark, # = separator, | = output boundary.\n";
+        } else if (choice == 3) {
+            std::cout << "Running correctness tests...\n";
+            check_invalid_inputs();
+            std::vector<Job> jobs = generate(1000, 100, 12345);
+            std::vector<Result> serial(jobs.size()), parallel(jobs.size());
+            execute(jobs, serial, 0, false); check(jobs, serial);
+            execute(jobs, parallel, 4, false); check(jobs, parallel);
+            std::cout << "PASS: 1,000 seeded jobs agree in serial and 4-thread OpenMP modes.\n";
+        } else {
+            const int jobs = prompt_int("Number of jobs (1-250000): ", 1, 250000);
+            const int max_operand = prompt_int("Maximum operand (0-1000): ", 0, 1000);
+            const int repeats = prompt_int("Timed repetitions (10-100): ", 10, 100);
+            const int seed = prompt_int("Random seed (0-2147483647): ", 0, 2147483647);
+            std::cout << "Benchmarking; this may take some time...\n";
+            run_benchmark(static_cast<std::size_t>(jobs), max_operand, repeats, static_cast<unsigned>(seed));
+        }
+    }
+}
 int main(int argc, char** argv) {
     try {
-        if (argc < 2) throw std::invalid_argument("usage: unary test | show OP A B | bench JOBS MAX_OPERAND REPEATS SEED");
-        std::string mode = argv[1];
-        if (mode == "show") {
+        const std::string mode = argc < 2 ? "menu" : argv[1];
+        if (mode == "menu") {
+            run_menu();
+        } else if (mode == "show") {
             if (argc != 5) throw std::invalid_argument("show OP A B");
             Job j{parse_op(argv[2]), std::stoi(argv[3]), std::stoi(argv[4])};
             std::string tape; Result r = run(j, &tape);
@@ -226,22 +311,8 @@ int main(int argc, char** argv) {
             if (argc != 6) throw std::invalid_argument("bench JOBS MAX_OPERAND REPEATS SEED");
             int max_operand = std::stoi(argv[3]);
             if (max_operand < 0 || max_operand > 1000) throw std::invalid_argument("MAX_OPERAND must be in 0..1000");
-            auto jobs = generate(std::stoull(argv[2]), max_operand, std::stoul(argv[5]));
             int repeats = std::stoi(argv[4]); if (repeats < 10) throw std::invalid_argument("repeats must be at least 10");
-            std::vector<Result> out(jobs.size());
-            std::cout << "jobs,max_operand,seed,mode,schedule,threads,repeat,seconds,steps\n";
-            for (int threads : {0, 1, 2, 4, 8}) for (int sched = 0; sched < (threads ? 2 : 1); ++sched) {
-                execute(jobs, out, threads, sched); check(jobs, out); // warm-up
-                for (int rep = 0; rep < repeats; ++rep) {
-                    double start = omp_get_wtime(); execute(jobs, out, threads, sched);
-                    double seconds = omp_get_wtime() - start;
-                    check(jobs, out);
-                    std::uint64_t steps = 0; for (const auto& r : out) steps += r.steps;
-                    std::cout << jobs.size() << ',' << argv[3] << ',' << argv[5] << ','
-                              << (threads ? "openmp" : "serial") << ',' << (sched ? "dynamic" : "static") << ','
-                              << threads << ',' << rep << ',' << std::setprecision(9) << seconds << ',' << steps << '\n';
-                }
-            }
-        } else throw std::invalid_argument("unknown mode");
+            run_benchmark(std::stoull(argv[2]), max_operand, repeats, std::stoul(argv[5]));
+        } else throw std::invalid_argument("usage: unary [menu] | test | show OP A B | bench JOBS MAX_OPERAND REPEATS SEED");
     } catch (const std::exception& e) { std::cerr << "error: " << e.what() << '\n'; return 1; }
 }
