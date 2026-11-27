@@ -32,7 +32,7 @@ def build_report() -> None:
         Paragraph("Programming for IT (PPIT) Project Report", styles["CoverText"]),
         Spacer(1, 0.35 * inch),
         Paragraph("Group members", styles["Heading2"]),
-        Paragraph("Muhammad Hammad (23I-0544)<br/>Muhammad Ayesh (23K-0593)<br/>Usaid Sajid (23K-0654)", styles["CoverText"]),
+        Paragraph("Muhammad Hammad (23I-0544)<br/>Muhammad Ayesh (23k-0593)<br/>Usaid Sajid (23k-0654)", styles["CoverText"]),
         Spacer(1, 0.35 * inch),
         Paragraph("Submission deadline: 2 December 2026<br/>Viva: 3 December 2026, 10:00 AM - 12:00 PM", styles["CoverText"]),
         PageBreak(),
