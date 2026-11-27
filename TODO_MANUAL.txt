@@ -1,0 +1,37 @@
+MANUAL WORK REMAINING FOR PDC AND PPIT
+=======================================
+
+These items require the group or a machine with CMake and an OpenMP-capable
+C++ compiler. They were intentionally not marked complete without evidence.
+
+PDC PROJECT
+-----------
+[ ] Build the project with CMake and an OpenMP compiler.
+[ ] Run CTest and record the complete output.
+[ ] Run `unary test` and preserve the PASS output.
+[ ] Run the 10,000, 50,000, 100,000, and 250,000-job benchmark workloads.
+[ ] Generate raw CSV files, summary CSV, execution-time, speedup, and
+    efficiency graphs.
+[ ] Record CPU, operating system, compiler, compiler version, OpenMP runtime,
+    thread count, and benchmark settings in REPORT.md.
+[ ] Review the benchmark results for unexpected scaling or invalid data.
+
+PPIT SUBMISSION
+---------------
+[ ] Confirm the final project title, group name, member names, and roll numbers.
+[ ] Capture a screenshot of the main interactive menu.
+[ ] Capture a screenshot of an arithmetic operation and its result.
+[ ] Capture a screenshot showing the final unary tape.
+[ ] Capture a screenshot of the correctness-test PASS output.
+[ ] Capture benchmark/graph screenshots after real execution.
+[ ] Add the verified screenshots and captions to the PDF report.
+[ ] Regenerate the PDF report after inserting final evidence.
+[ ] Add any external references or assets used in the final submission.
+[ ] Practice explaining the complete code, program flow, tape symbols, OpenMP
+    scheduling, validation, and limitations for the viva.
+[ ] Test the project using the README instructions from a fresh terminal.
+[ ] Create the required ZIP named
+    `PPIT_Project_GroupName_or_RollNumbers.zip`.
+[ ] Open the ZIP and verify it contains source code, report PDF, screenshots,
+    and README with no missing files or empty required folders.
+[ ] Keep a backup of the final ZIP and source repository.
