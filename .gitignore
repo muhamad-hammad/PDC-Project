@@ -1,6 +1,6 @@
 /build/
 **/__pycache__/
 *.pyc
-raw*.csv
-raw*.png
-raw*.svg
+results/raw*.csv
+results/raw*.png
+results/raw*.svg

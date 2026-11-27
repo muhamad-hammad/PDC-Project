@@ -9,7 +9,7 @@ from pathlib import Path
 
 def main(source: Path) -> None:
     groups = defaultdict(list)
-    with source.open(newline="") as f:
+    with source.open(newline="", encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
             key = (int(row["jobs"]), row["mode"], row["schedule"], int(row["threads"]))
             groups[key].append(float(row["seconds"]))

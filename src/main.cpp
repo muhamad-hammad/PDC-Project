@@ -165,6 +165,30 @@ void check(const std::vector<Job>& jobs, const std::vector<Result>& out) {
             throw std::runtime_error("mismatch at job " + std::to_string(i) + " " + name(jobs[i].op) +
                 "(" + std::to_string(jobs[i].a) + "," + std::to_string(jobs[i].b) + "): " + std::to_string(out[i].value));
 }
+void check_tape(const Job& job, int value) {
+    std::string tape;
+    Result result = run(job, &tape);
+    if (result.value != value)
+        throw std::runtime_error("unexpected edge-case result for " + name(job.op));
+    const auto delimiter = tape.find('|');
+    if (delimiter == std::string::npos || tape.find('#') == std::string::npos)
+        throw std::runtime_error("tape is missing a delimiter");
+    for (char c : tape) {
+        if (c != '1' && c != 'x' && c != 'y' && c != 't' && c != '#' && c != '|' && c != '_')
+            throw std::runtime_error("tape contains an invalid symbol");
+    }
+    for (std::size_t i = delimiter + 1; i < tape.size() && tape[i] != '_'; ++i)
+        if (tape[i] != '1') throw std::runtime_error("output region contains a non-output symbol");
+}
+void check_invalid_inputs() {
+    const std::vector<Job> invalid = {{Op::Div, 1, 0}, {Op::Mod, 1, 0}, {Op::Add, -1, 1}, {Op::Mul, 1001, 1}};
+    for (const Job& job : invalid) {
+        bool rejected = false;
+        try { (void)run(job); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        if (!rejected) throw std::runtime_error("invalid input was accepted");
+    }
+}
 int main(int argc, char** argv) {
     try {
         if (argc < 2) throw std::invalid_argument("usage: unary test | show OP A B | bench JOBS MAX_OPERAND REPEATS SEED");
@@ -175,6 +199,14 @@ int main(int argc, char** argv) {
             std::string tape; Result r = run(j, &tape);
             std::cout << "result=" << r.value << " steps=" << r.steps << " tape=" << tape << '\n';
         } else if (mode == "test") {
+            check_invalid_inputs();
+            check_tape({Op::Add, 0, 0}, 0);
+            check_tape({Op::Add, 0, 7}, 7);
+            check_tape({Op::Sub, 3, 7}, 0);
+            check_tape({Op::Mul, 0, 7}, 0);
+            check_tape({Op::Div, 0, 7}, 0);
+            check_tape({Op::Div, 7, 3}, 2);
+            check_tape({Op::Mod, 7, 3}, 1);
             std::vector<Job> jobs;
             for (int op = 0; op < 5; ++op)
                 for (int a = 0; a <= 20; ++a)

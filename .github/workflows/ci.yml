@@ -2,6 +2,7 @@ name: Build and test
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -17,3 +18,24 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Benchmark smoke test
         run: ./build/unary bench 100 12 10 12345 > raw-smoke.csv
+      - name: Upload benchmark smoke data
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-smoke
+          path: raw-smoke.csv
+  full-benchmark:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j 2
+      - name: Run proposal workloads
+        run: bash scripts/run_benchmarks.sh build results 30 10 12345
+      - name: Upload benchmark results and graphs
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-benchmark-results
+          path: results/

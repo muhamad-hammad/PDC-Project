@@ -28,6 +28,27 @@ class PlotTest(unittest.TestCase):
             for name in ("time", "speedup", "efficiency"):
                 self.assertIn("<svg", (Path(temp) / f"raw_{name}.svg").read_text())
 
+    def test_multiple_workloads_and_utf8_bom(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as temp:
+            raw = Path(temp) / "multi.csv"
+            rows = [
+                (100, "serial", "static", 0, 4.0),
+                (100, "openmp", "static", 2, 2.0),
+                (250, "serial", "static", 0, 8.0),
+                (250, "openmp", "static", 4, 2.0),
+            ]
+            with raw.open("w", newline="", encoding="utf-8-sig") as f:
+                writer = csv.writer(f)
+                writer.writerow(("jobs", "max_operand", "seed", "mode", "schedule", "threads", "repeat", "seconds", "steps"))
+                for jobs, mode, schedule, threads, seconds in rows:
+                    for rep in range(10):
+                        writer.writerow((jobs, 12, 1, mode, schedule, threads, rep, seconds, 1000))
+            main(raw)
+            with (Path(temp) / "multi_summary.csv").open(newline="") as f:
+                summary = list(csv.DictReader(f))
+            self.assertEqual({int(row["jobs"]) for row in summary}, {100, 250})
+            self.assertTrue((Path(temp) / "multi_efficiency.svg").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
