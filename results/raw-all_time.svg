@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+<rect width="800" height="520" fill="white"/>
+<path d="M70 25 V440 H750" fill="none" stroke="#222" stroke-width="2"/>
+<text x="400" y="500" text-anchor="middle">OpenMP threads</text>
+<text x="20" y="225" transform="rotate(-90 20 225)" text-anchor="middle">Median seconds</text>
+<path d="M152.5,426.2 L235.0,431.6 L400.0,433.7 L730.0,436.6" fill="none" stroke="#1565c0" stroke-width="2"/>
+<circle cx="152.5" cy="426.2" r="4" fill="#1565c0"/>
+<circle cx="235.0" cy="431.6" r="4" fill="#1565c0"/>
+<circle cx="400.0" cy="433.7" r="4" fill="#1565c0"/>
+<circle cx="730.0" cy="436.6" r="4" fill="#1565c0"/>
+<text x="580" y="35" fill="#1565c0">10000 jobs static</text>
+<path d="M152.5,426.3 L235.0,432.3 L400.0,434.0 L730.0,436.8" fill="none" stroke="#d84315" stroke-width="2"/>
+<circle cx="152.5" cy="426.3" r="4" fill="#d84315"/>
+<circle cx="235.0" cy="432.3" r="4" fill="#d84315"/>
+<circle cx="400.0" cy="434.0" r="4" fill="#d84315"/>
+<circle cx="730.0" cy="436.8" r="4" fill="#d84315"/>
+<text x="580" y="55" fill="#d84315">10000 jobs dynamic</text>
+<path d="M152.5,369.8 L235.0,400.2 L400.0,408.8 L730.0,422.7" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="152.5" cy="369.8" r="4" fill="#2e7d32"/>
+<circle cx="235.0" cy="400.2" r="4" fill="#2e7d32"/>
+<circle cx="400.0" cy="408.8" r="4" fill="#2e7d32"/>
+<circle cx="730.0" cy="422.7" r="4" fill="#2e7d32"/>
+<text x="580" y="75" fill="#2e7d32">50000 jobs static</text>
+<path d="M152.5,369.5 L235.0,397.9 L400.0,409.6 L730.0,423.6" fill="none" stroke="#6a1b9a" stroke-width="2"/>
+<circle cx="152.5" cy="369.5" r="4" fill="#6a1b9a"/>
+<circle cx="235.0" cy="397.9" r="4" fill="#6a1b9a"/>
+<circle cx="400.0" cy="409.6" r="4" fill="#6a1b9a"/>
+<circle cx="730.0" cy="423.6" r="4" fill="#6a1b9a"/>
+<text x="580" y="95" fill="#6a1b9a">50000 jobs dynamic</text>
+<path d="M152.5,300.7 L235.0,352.4 L400.0,377.1 L730.0,406.1" fill="none" stroke="#00838f" stroke-width="2"/>
+<circle cx="152.5" cy="300.7" r="4" fill="#00838f"/>
+<circle cx="235.0" cy="352.4" r="4" fill="#00838f"/>
+<circle cx="400.0" cy="377.1" r="4" fill="#00838f"/>
+<circle cx="730.0" cy="406.1" r="4" fill="#00838f"/>
+<text x="580" y="115" fill="#00838f">100000 jobs static</text>
+<path d="M152.5,298.9 L235.0,348.6 L400.0,378.4 L730.0,407.0" fill="none" stroke="#ad1457" stroke-width="2"/>
+<circle cx="152.5" cy="298.9" r="4" fill="#ad1457"/>
+<circle cx="235.0" cy="348.6" r="4" fill="#ad1457"/>
+<circle cx="400.0" cy="378.4" r="4" fill="#ad1457"/>
+<circle cx="730.0" cy="407.0" r="4" fill="#ad1457"/>
+<text x="580" y="135" fill="#ad1457">100000 jobs dynamic</text>
+<path d="M152.5,87.3 L235.0,213.2 L400.0,287.6 L730.0,355.6" fill="none" stroke="#1565c0" stroke-width="2"/>
+<circle cx="152.5" cy="87.3" r="4" fill="#1565c0"/>
+<circle cx="235.0" cy="213.2" r="4" fill="#1565c0"/>
+<circle cx="400.0" cy="287.6" r="4" fill="#1565c0"/>
+<circle cx="730.0" cy="355.6" r="4" fill="#1565c0"/>
+<text x="580" y="155" fill="#1565c0">250000 jobs static</text>
+<path d="M152.5,85.5 L235.0,211.2 L400.0,288.0 L730.0,357.6" fill="none" stroke="#d84315" stroke-width="2"/>
+<circle cx="152.5" cy="85.5" r="4" fill="#d84315"/>
+<circle cx="235.0" cy="211.2" r="4" fill="#d84315"/>
+<circle cx="400.0" cy="288.0" r="4" fill="#d84315"/>
+<circle cx="730.0" cy="357.6" r="4" fill="#d84315"/>
+<text x="580" y="175" fill="#d84315">250000 jobs dynamic</text>
+<text x="60" y="444.0" text-anchor="end">0.00</text>
+<text x="60" y="346.5" text-anchor="end">1.21</text>
+<text x="60" y="249.0" text-anchor="end">2.41</text>
+<text x="60" y="151.5" text-anchor="end">3.62</text>
+<text x="60" y="54.0" text-anchor="end">4.83</text>
+<text x="152.5" y="460" text-anchor="middle">1</text>
+<text x="235.0" y="460" text-anchor="middle">2</text>
+<text x="400.0" y="460" text-anchor="middle">4</text>
+<text x="730.0" y="460" text-anchor="middle">8</text>
+</svg>
